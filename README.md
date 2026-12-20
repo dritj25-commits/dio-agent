@@ -41,3 +41,92 @@ Projeto_GuardAI/
 └── skills/
     └── vulnerability-analysis/
         └── SKILL.md
+
+## Laboratório prático — SQL Injection
+
+### 1. Objetivo
+
+Demonstrar a identificação, exploração controlada, correção e validação de uma vulnerabilidade de SQL Injection em uma aplicação Python com SQLite.
+
+Todos os testes foram realizados em ambiente local e autorizado.
+
+### 2. Vulnerabilidade identificada
+
+Na versão vulnerável da aplicação, a consulta SQL utilizava interpolação direta da entrada fornecida pelo usuário:
+
+```python
+consulta = f"SELECT * FROM usuarios WHERE nome = '{nome}'"
+```
+
+Essa implementação permitia que uma entrada maliciosa alterasse a estrutura da consulta SQL.
+
+### 3. Teste da vulnerabilidade
+
+Foi utilizada a seguinte entrada de teste:
+
+```text
+' OR '1'='1
+```
+
+Comando utilizado:
+
+```bash
+curl "http://127.0.0.1:8000/?nome=%27%20OR%20%271%27=%271"
+```
+
+Na versão vulnerável, a consulta retornou todos os registros da tabela, demonstrando a falha.
+
+### 4. Medida corretiva
+
+A consulta foi alterada para utilizar parâmetros SQL:
+
+```python
+consulta = "SELECT * FROM usuarios WHERE nome = ?"
+resultado = conn.execute(consulta, (nome,)).fetchall()
+```
+
+A parametrização impede que a entrada do usuário seja interpretada como parte do comando SQL.
+
+### 5. Validação após a correção
+
+Foram realizados dois testes:
+
+**Teste 1 — Entrada maliciosa**
+
+Resultado esperado:
+
+```text
+Resultados: []
+```
+
+**Teste 2 — Consulta legítima**
+
+Comando:
+
+```bash
+curl "http://127.0.0.1:8000/?nome=Adrianne"
+```
+
+Resultado:
+
+```text
+Resultados: [(1, 'Adrianne')]
+```
+
+### 6. Conclusão
+
+A aplicação foi corrigida por meio de consultas parametrizadas. Os testes demonstraram que a entrada maliciosa deixou de retornar todos os registros e que as consultas legítimas continuaram funcionando.
+
+O laboratório demonstra as etapas de identificação, análise, mitigação e validação de uma vulnerabilidade de SQL Injection com apoio do GuardAI.
+
+### 7. Como executar o laboratório
+
+A partir da pasta do projeto:
+
+```bash
+cd laboratorio
+python3 -m py_compile app.py
+python3 app.py
+```
+
+Em outro terminal, executar os comandos de teste apresentados nesta documentação.
